@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Taxas de Plataforma — The Férias</title>
+  <meta name="description" content="Descubra quanto anunciar no Airbnb e Booking.com para receber exatamente o que você quer. Calculadora gratuita by The Férias, Cabo Frio RJ.">
+  <meta name="keywords" content="calculadora airbnb, calculadora booking, taxa airbnb, comissão airbnb, anfitrião airbnb, short stay cabo frio, the férias">
+  <meta property="og:title" content="Calculadora de Taxas — The Férias">
+  <meta property="og:description" content="Quanto você precisa anunciar para receber R$ 200 por noite? Descubra em 1 minuto.">
+  <meta property="og:type" content="website">
+
+  <!-- ⚠️  SUBSTITUA pela URL do seu Apps Script depois de publicar -->
+  <script>const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0cvXQQptoFjs-Pu0KJzA2-PN_bF68chwsYIxqop-vmwmt_9FCstmGFvfXuWplMqsL/exec";</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #6B0FC2;
+      --purple-dark: #3D0075;
+      --purple-deep: #2D0050;
+      --purple-light: #EEEDFE;
+      --blue-ota: #185FA5;
+      --text: #1a1a1a;
+      --text-muted: #6b6b6b;
+      --border: rgba(0,0,0,0.12);
+      --border-strong: rgba(0,0,0,0.22);
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --surface2: #F5F5F5;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --green: #0F6E56;
+      --red: #A32D2D;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* HEADER */
+    .site-header {
+      background: var(--purple-deep);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .site-header svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .site-header-text { font-size: 16px; font-weight: 600; color: #fff; }
+    .site-header-text span { font-weight: 400; opacity: 0.7; }
+
+    /* HERO */
+    .hero {
+      background: var(--purple);
+      padding: 40px 24px 48px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.75);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* MAIN */
+    .main {
+      max-width: 620px;
+      margin: -28px auto 60px;
+      padding: 0 16px;
+    }
+
+    /* PROGRESS */
+    .progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .progress-dot {
+      height: 4px;
+      border-radius: 2px;
+      flex: 1;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+    .progress-dot.done { background: var(--purple); }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .card-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* STEPS */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    /* FIELDS */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field-grid.single { grid-template-columns: 1fr; }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+
+    input, select {
+      height: 42px;
+      padding: 0 12px;
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(107,15,194,0.12);
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      transition: background 0.15s;
+      margin-top: 6px;
+    }
+    .btn-primary:hover { background: var(--purple-dark); }
+    .btn-primary:disabled { background: #bbb; cursor: not-allowed; }
+
+    .btn-ghost {
+      width: 100%;
+      height: 42px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    .btn-ghost:hover { background: var(--surface2); }
+
+    /* PILLS */
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 9px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: all 0.15s;
+      line-height: 1.3;
+    }
+    .pill small { display: block; font-size: 11px; font-weight: 400; margin-top: 2px; }
+    .pill.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    /* TOGGLES */
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-lbl { font-size: 13px; color: var(--text); }
+    .toggle-lbl small { display: block; font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .tog { position: relative; width: 40px; height: 22px; cursor: pointer; flex-shrink: 0; }
+    .tog input { opacity: 0; width: 0; height: 0; }
+    .tog-sl {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--border-strong); border-radius: 20px; transition: 0.2s;
+    }
+    .tog-sl::before {
+      content: ''; position: absolute;
+      width: 16px; height: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .tog input:checked + .tog-sl { background: var(--purple); }
+    .tog input:checked + .tog-sl::before { transform: translateX(18px); }
+
+    /* GATE */
+    .gate-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .gate-icon {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--purple-light);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .gate-title { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+    .gate-sub {
+      font-size: 13px; color: var(--text-muted);
+      margin-bottom: 22px; line-height: 1.6; max-width: 380px; margin-left: auto; margin-right: auto;
+    }
+    .gate-fields { text-align: left; margin-bottom: 14px; }
+
+    /* RESULTS */
+    .result-hero {
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .result-hero-channel {
+      font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 8px;
+    }
+    .channel-badge {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 4px; margin-right: 4px;
+      background: rgba(255,255,255,0.2); color: #fff;
+    }
+    .result-hero-label {
+      font-size: 12px; color: rgba(255,255,255,0.75); font-weight: 500; margin-bottom: 4px;
+    }
+    .result-hero-value {
+      font-size: 38px; font-weight: 600; color: #fff; line-height: 1.1;
+    }
+    .result-hero-sub { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 6px; }
+
+    .breakdown {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .brow {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 0; font-size: 13px;
+    }
+    .brow.sep {
+      border-top: 0.5px solid var(--border-strong);
+      margin-top: 8px; padding-top: 10px; font-weight: 500;
+    }
+    .brow .lbl { color: var(--text-muted); }
+    .brow.sep .lbl { color: var(--text); }
+    .brow .val { font-weight: 500; color: var(--text); }
+    .brow.loss .val { color: var(--red); }
+    .brow.gain .val { color: var(--green); }
+
+    .note {
+      font-size: 11px; color: var(--text-muted);
+      line-height: 1.6; margin-bottom: 10px;
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    /* CTA */
+    .cta-card {
+      border: 1.5px solid var(--purple);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .cta-title { font-size: 15px; font-weight: 500; color: var(--purple-dark); margin-bottom: 6px; }
+    .cta-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+    .btn-cta {
+      width: 100%; height: 46px; background: var(--purple); color: #fff;
+      border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500;
+      cursor: pointer; font-family: 'Poppins', sans-serif; transition: background 0.15s;
+    }
+    .btn-cta:hover { background: var(--purple-dark); }
+
+    /* ERRO */
+    .err { font-size: 12px; color: var(--red); margin-top: 6px; display: none; }
+
+    /* FOOTER */
+    .site-footer {
+      background: var(--purple-deep);
+      padding: 20px 24px;
+      text-align: center;
+    }
+    .site-footer p { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.8; }
+    .site-footer a { color: rgba(255,255,255,0.7); text-decoration: none; }
+
+    /* SPINNER */
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .hero { padding: 32px 16px 44px; }
+      .main { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <svg viewBox="0 0 30 30" fill="none">
+      <circle cx="15" cy="15" r="15" fill="white" opacity="0.15"/>
+      <path d="M15 6 L21 19 L15 16 L9 19 Z" fill="white" opacity="0.9"/>
+      <path d="M15 16 L15 23" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M9 23 L21 23" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="site-header-text">the férias <span>· Cabo Frio, RJ</span></span>
+  </header>
+
+  <div class="hero">
+    <h1>Quanto anunciar no Airbnb e Booking<br>para receber o que você quer?</h1>
+    <p>Informe sua diária-alvo e descubra o preço certo para anunciar em cada plataforma — sem perder dinheiro para as taxas.</p>
+  </div>
+
+  <main class="main">
+
+    <div class="progress">
+      <div class="progress-dot done" id="pd1"></div>
+      <div class="progress-dot" id="pd2"></div>
+      <div class="progress-dot" id="pd3"></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step active" id="step1">
+      <div class="card">
+        <div class="card-title">Qual é a sua diária ideal?</div>
+        <div class="card-sub">Informe o valor que você quer receber na sua conta — já descontadas as taxas de plataforma.</div>
+        <div class="field-grid">
+          <div class="field-group">
+            <span class="field-label">Diária que você quer receber (R$)</span>
+            <input type="number" id="target-rate" placeholder="Ex: 200" min="1">
+          </div>
+          <div class="field-group">
+            <span class="field-label">Taxa de limpeza (R$)</span>
+            <input type="number" id="target-cleaning" placeholder="Ex: 80" min="0" value="0">
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field-group">
+            <span class="field-label">Média de noites por reserva</span>
+            <select id="target-nights">
+              <option value="1">1 noite</option>
+              <option value="2">2 noites</option>
+              <option value="3" selected>3 noites</option>
+              <option value="4">4 noites</option>
+              <option value="5">5 noites</option>
+              <option value="7">7 noites</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Plataformas que uso</span>
+            <select id="target-channels">
+              <option value="both">Airbnb e Booking.com</option>
+              <option value="airbnb">Só Airbnb</option>
+              <option value="booking">Só Booking.com</option>
+            </select>
+          </div>
+        </div>
+        <div id="err-step1" class="err">Preencha a diária que você quer receber.</div>
+        <button class="btn-primary" onclick="goStep2()">Continuar</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="step2">
+      <div class="card" id="ab-config-card">
+        <div class="card-title">Configure sua conta no Airbnb</div>
+        <div class="card-sub">Isso muda o cálculo da comissão.</div>
+        <p class="section-title">Modelo de comissão</p>
+        <div class="pill-group">
+          <div class="pill active" onclick="setAbModel('host')" id="ab-pill-host">
+            Uso channel manager / PMS
+            <small>Ex: Hospy, Stays, Guesty — 16% descontado de você</small>
+          </div>
+          <div class="pill" onclick="setAbModel('split')" id="ab-pill-split">
+            Gerencio manualmente
+            <small>4% de você + ~14–16% do hóspede</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="bk-config-card">
+        <div class="card-title">Configure sua conta no Booking.com</div>
+        <div class="card-sub">Ative os descontos e programas que você usa na plataforma.</div>
+        <p class="section-title">Descontos e programas ativos</p>
+        <div class="toggle-row">
+          <div class="toggle-lbl">Genius (programa de fidelidade)<small>-10% para hóspedes frequentes — você absorve</small></div>
+          <label class="tog"><input type="checkbox" id="bk-genius"><span class="tog-sl"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-lbl">Preferred Partner<small>+3% de comissão para o Booking</small></div>
+          <label class="tog"><input type="checkbox" id="bk-preferred"><span class="tog-sl"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-lbl">Pagamento online via Booking<small>+1,1% de taxa adicional</small></div>
+          <label class="tog"><input type="checkbox" id="bk-payment"><span class="tog-sl"></span></label>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goGate()">Ver meu resultado</button>
+      <button class="btn-ghost" onclick="goStep(1)">Voltar</button>
+    </div>
+
+    <!-- GATE -->
+    <div class="step" id="step-gate">
+      <div class="gate-card">
+        <div class="gate-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2" stroke="#6B0FC2" stroke-width="1.5"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#6B0FC2" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="12" cy="16" r="1.5" fill="#6B0FC2"/>
+          </svg>
+        </div>
+        <div class="gate-title">Seu resultado está pronto</div>
+        <div class="gate-sub">Informe seus dados para liberar o cálculo completo — gratuito, sem spam, sem compromisso.</div>
+        <div class="gate-fields">
+          <div class="field-grid single" style="margin-bottom:10px">
+            <div class="field-group">
+              <span class="field-label">Seu nome</span>
+              <input type="text" id="lead-name" placeholder="Como podemos te chamar?">
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field-group">
+              <span class="field-label">E-mail</span>
+              <input type="email" id="lead-email" placeholder="seu@email.com">
+            </div>
+            <div class="field-group">
+              <span class="field-label">WhatsApp</span>
+              <input type="tel" id="lead-phone" placeholder="(22) 99999-9999">
+            </div>
+          </div>
+        </div>
+        <div id="err-gate" class="err" style="text-align:left;margin-bottom:10px">Preencha nome, e-mail e WhatsApp para continuar.</div>
+        <button class="btn-primary" id="btn-liberar" onclick="submitLead()">Liberar resultado gratuito</button>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:12px;line-height:1.6">
+          Ao continuar, você concorda em receber conteúdos do the férias.<br>Seus dados não serão repassados a terceiros.
+        </p>
+      </div>
+      <button class="btn-ghost" onclick="goStep(2)">Voltar</button>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="step" id="step-results">
+      <div id="results-content"></div>
+      <div class="cta-card">
+        <div class="cta-title">Precificação na prática é mais complexa do que parece</div>
+        <div class="cta-sub">Sazonalidade, concorrentes, mínimo de noites, taxa de ocupação — deixa essa parte com quem entende. O the férias faz a gestão completa do seu imóvel em Cabo Frio.</div>
+        <button class="btn-cta" onclick="window.open('https://reserva.theferias.net','_blank')">Falar com especialista</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <strong style="color:rgba(255,255,255,0.8)">the férias</strong> · Johnny Skills Gestão e Marketing<br>
+      R. Prudente de Moraes, 287 – Cabo Frio, RJ · CNPJ 42.729.833/0001-38<br>
+      <a href="https://reserva.theferias.net">reserva.theferias.net</a>
+    </p>
+  </footer>
+
+  <script>
+    let abModel = 'host';
+
+    function goStep(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      const map = { 1: 'step1', 2: 'step2', 99: 'step-gate', 100: 'step-results' };
+      document.getElementById(map[n]).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateProgress(n);
+    }
+
+    function updateProgress(n) {
+      document.getElementById('pd1').classList.toggle('done', n >= 1);
+      document.getElementById('pd2').classList.toggle('done', n >= 2);
+      document.getElementById('pd3').classList.toggle('done', n >= 99);
+    }
+
+    function goStep2() {
+      const rate = parseFloat(document.getElementById('target-rate').value);
+      if (!rate || rate <= 0) { document.getElementById('err-step1').style.display = 'block'; return; }
+      document.getElementById('err-step1').style.display = 'none';
+      const ch = document.getElementById('target-channels').value;
+      document.getElementById('ab-config-card').style.display = (ch === 'booking') ? 'none' : '';
+      document.getElementById('bk-config-card').style.display = (ch === 'airbnb') ? 'none' : '';
+      goStep(2);
+    }
+
+    function setAbModel(m) {
+      abModel = m;
+      document.getElementById('ab-pill-host').classList.toggle('active', m === 'host');
+      document.getElementById('ab-pill-split').classList.toggle('active', m === 'split');
+    }
+
+    function goGate() { goStep(99); }
+
+    function fmt(n) {
+      return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function submitLead() {
+      const name  = document.getElementById('lead-name').value.trim();
+      const email = document.getElementById('lead-email').value.trim();
+      const phone = document.getElementById('lead-phone').value.trim();
+
+      if (!name || !email || !phone) {
+        document.getElementById('err-gate').style.display = 'block';
+        return;
+      }
+      document.getElementById('err-gate').style.display = 'none';
+
+      const btn = document.getElementById('btn-liberar');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Calculando...';
+
+      const payload = {
+        name,
+        email,
+        phone,
+        channels:     document.getElementById('target-channels').value,
+        targetRate:   document.getElementById('target-rate').value,
+        cleaning:     document.getElementById('target-cleaning').value,
+        nights:       document.getElementById('target-nights').value,
+        abModel:      abModel,
+        bkGenius:     document.getElementById('bk-genius').checked ? 'Sim' : 'Não',
+        bkPreferred:  document.getElementById('bk-preferred').checked ? 'Sim' : 'Não',
+        bkPayment:    document.getElementById('bk-payment').checked ? 'Sim' : 'Não'
+      };
+
+      // Envia para o Google Apps Script (sem bloquear se falhar)
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        // Falha silenciosa — o usuário ainda vê o resultado
+        console.warn('Erro ao salvar lead:', e);
+      }
+
+      renderResults();
+      btn.disabled = false;
+      btn.innerHTML = 'Liberar resultado gratuito';
+      goStep(100);
+    }
+
+    function renderResults() {
+      const targetRate = parseFloat(document.getElementById('target-rate').value) || 0;
+      const cleaning   = parseFloat(document.getElementById('target-cleaning').value) || 0;
+      const nights     = parseFloat(document.getElementById('target-nights').value) || 3;
+      const ch         = document.getElementById('target-channels').value;
+      const geniusOn   = document.getElementById('bk-genius').checked;
+      const preferredOn= document.getElementById('bk-preferred').checked;
+      const paymentOn  = document.getElementById('bk-payment').checked;
+
+      let html = '';
+
+      if (ch === 'airbnb' || ch === 'both') {
+        const otaPct      = abModel === 'host' ? 0.16 : 0.04;
+        const otaLabel    = abModel === 'host' ? '16%' : '4%';
+        const modelLabel  = abModel === 'host' ? 'Host-only (16%)' : 'Modelo split (4% seu)';
+        const listedRate  = Math.ceil(targetRate / (1 - otaPct));
+        const totalReserva= listedRate * nights + cleaning;
+        const otaCost     = totalReserva * otaPct;
+        const repasse     = totalReserva - otaCost;
+        const perNight    = repasse / nights;
+        const abNote      = abModel === 'host'
+          ? 'O Airbnb desconta 16% do valor total anunciado (diárias + limpeza) antes de repassar para você.'
+          : 'Você paga 4% ao Airbnb sobre o total. O hóspede paga ~14–16% separado — isso não afeta o seu repasse.';
+
+        html += `
+        <div class="result-hero" style="background:#6B0FC2">
+          <div class="result-hero-channel"><span class="channel-badge">Airbnb</span>${modelLabel}</div>
+          <div class="result-hero-label">Anuncie a diária por</div>
+          <div class="result-hero-value">${fmt(listedRate)}</div>
+          <div class="result-hero-sub">e receba ${fmt(perNight)} por noite na sua conta</div>
+        </div>
+        <div class="breakdown">
+          <div class="brow"><span class="lbl">Diária anunciada</span><span class="val">${fmt(listedRate)}</span></div>
+          <div class="brow"><span class="lbl">Noites</span><span class="val">${nights}x = ${fmt(listedRate * nights)}</span></div>
+          <div class="brow"><span class="lbl">Taxa de limpeza</span><span class="val">${fmt(cleaning)}</span></div>
+          <div class="brow"><span class="lbl">Total cobrado por reserva</span><span class="val">${fmt(totalReserva)}</span></div>
+          <div class="brow loss"><span class="lbl">(-) Comissão Airbnb (${otaLabel})</span><span class="val">-${fmt(otaCost)}</span></div>
+          <div class="brow sep"><span class="lbl">Seu repasse por reserva</span><span class="val gain">${fmt(repasse)}</span></div>
+        </div>
+        <p class="note">${abNote}</p>`;
+      }
+
+      if (ch === 'booking' || ch === 'both') {
+        const bkBase     = 0.15;
+        const bkPartner  = preferredOn ? 0.03 : 0;
+        const bkPay      = paymentOn   ? 0.011 : 0;
+        const bkGenius   = geniusOn    ? 0.10  : 0;
+        const bkTotalOta = bkBase + bkPartner + bkPay;
+        const bkTotal    = bkTotalOta + bkGenius;
+        const bkPctLabel = (bkTotalOta * 100).toFixed(0) + '%' + (bkGenius > 0 ? ` + ${(bkGenius*100).toFixed(0)}% desconto Genius` : '');
+
+        const listedRate  = Math.ceil(targetRate / (1 - bkTotal));
+        const totalBruto  = listedRate * nights + cleaning;
+        const discountAmt = totalBruto * bkGenius;
+        const guestPays   = totalBruto - discountAmt;
+        const otaCost     = totalBruto * bkTotalOta;
+        const repasse     = guestPays - otaCost;
+        const perNight    = repasse / nights;
+
+        html += `
+        <div class="result-hero" style="background:#185FA5">
+          <div class="result-hero-channel"><span class="channel-badge">Booking.com</span>Comissão: ${bkPctLabel}</div>
+          <div class="result-hero-label">Anuncie a diária por</div>
+          <div class="result-hero-value">${fmt(listedRate)}</div>
+          <div class="result-hero-sub">e receba ${fmt(perNight)} por noite na sua conta</div>
+        </div>
+        <div class="breakdown">
+          <div class="brow"><span class="lbl">Diária anunciada</span><span class="val">${fmt(listedRate)}</span></div>
+          <div class="brow"><span class="lbl">Noites</span><span class="val">${nights}x = ${fmt(listedRate * nights)}</span></div>
+          <div class="brow"><span class="lbl">Taxa de limpeza</span><span class="val">${fmt(cleaning)}</span></div>
+          <div class="brow"><span class="lbl">Total bruto por reserva</span><span class="val">${fmt(totalBruto)}</span></div>
+          ${bkGenius > 0 ? `<div class="brow loss"><span class="lbl">(-) Desconto Genius (${(bkGenius*100).toFixed(0)}%)</span><span class="val">-${fmt(discountAmt)}</span></div>` : ''}
+          <div class="brow"><span class="lbl">Hóspede paga</span><span class="val">${fmt(guestPays)}</span></div>
+          <div class="brow loss"><span class="lbl">(-) Comissão Booking (${(bkTotalOta*100).toFixed(0)}% sobre o bruto)</span><span class="val">-${fmt(otaCost)}</span></div>
+          <div class="brow sep"><span class="lbl">Seu repasse por reserva</span><span class="val gain">${fmt(repasse)}</span></div>
+        </div>
+        ${bkGenius > 0 ? '<p class="note">O Booking cobra comissão sobre o valor cheio, mesmo com desconto Genius ativo. O desconto sai inteiro do seu bolso.</p>' : ''}`;
+      }
+
+      if (ch === 'both') {
+        const abOtaPct  = abModel === 'host' ? 0.16 : 0.04;
+        const abListed  = Math.ceil(targetRate / (1 - abOtaPct));
+        const bkOta     = 0.15 + (preferredOn ? 0.03 : 0) + (paymentOn ? 0.011 : 0) + (geniusOn ? 0.10 : 0);
+        const bkListed  = Math.ceil(targetRate / (1 - bkOta));
+        const diff      = Math.abs(bkListed - abListed);
+        const higher    = bkListed > abListed ? 'Booking.com' : 'Airbnb';
+        html += `<p class="note">Para receber o mesmo valor por noite, você precisa anunciar <strong>R$ ${diff} a mais no ${higher}</strong>. Use um channel manager para sincronizar os calendários e evitar double booking.</p>`;
+      }
+
+      document.getElementById('results-content').innerHTML = html;
+    }
+  </script>
+
+</body>
+</html>
